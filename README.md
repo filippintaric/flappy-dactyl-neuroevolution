@@ -43,9 +43,9 @@ There are no training examples and no backpropagation. The networks improve by s
 4. **Breed.** 90 children fill the remaining places. Each weight is copied at random from one of two parents.
 5. **Mutate.** Each of a child's weights has a 10% chance of a small random change.
 
-Every generation gets a new course, so a network can't succeed by memorising one. Training stops when a network passes 100 obstacles, or after 200 generations.
+Every generation gets new courses, so a network can't succeed by memorising one. The steps above describe `train.py`, which stops when a network passes 100 obstacles, or after 200 generations. The network in the game was trained with `train_best.py`, which scores each network by its average survival time over 12 courses instead of one.
 
-## Experiment: does the hidden layer size matter?
+## Experiment: does the hidden layer size affect learning speed?
 
 I trained networks with 3, 4, 5 and 6 hidden neurons, 60 times each, and counted the generations needed to pass 100 obstacles. Every run had its own random seed and its own courses.
 
@@ -66,11 +66,35 @@ What this does and doesn't show:
 - It doesn't prove the sizes are equal. With this much variation, 60 runs per size can reliably detect only differences of about 9 generations or more.
 - It measures how fast a network first reaches 100 obstacles, not how well it plays afterwards.
 
-## How good is the trained network?
+## From lucky to reliable
 
-The included network, `best_network.npz`, has 5 hidden neurons. On 60 courses it hadn't trained on, with games stopped at 200 obstacles, it passed a median of 158.5 and reached 200 in 21 games. It isn't perfect: in its worst game it passed only one.
+A network that passes 100 obstacles once may just have had an easy course. My first network, `best_network.npz`, did that in training but crashed about once every 190 obstacles on new courses. Averaging fitness over 12 courses rewards networks that are reliable instead of lucky.
 
-It was trained with an earlier version of the script that kept going after the first network reached 100 obstacles. Four networks from the current version, which stops there, had medians between 14 and 29 on the same courses. That suggests stopping at 100 is too early for a reliable player, but five networks are too few to be sure.
+Both networks on the same 300 new courses, with games stopped at 1,000 obstacles:
+
+| Network | Training courses per generation | Games without a crash | Median obstacles |
+|---|---|---|---|
+| `best_network.npz` | 1 | 2 of 300 | 136 |
+| `ai_network.npz`, used in the game | 12 | **300 of 300** | 1,000 (the limit) |
+
+The new network passed 300,000 obstacles without a crash. That isn't proof that it never crashes, but it suggests a rate below about 1 in 100,000.
+
+I also trained six networks of each size this way and counted crashes in 300 new games:
+
+| Hidden neurons | Crashes in each of the six trainings | Networks with no crashes |
+|---|---|---|
+| 3 | 0, 0, 0, 38, 46, 185 | 3 of 6 |
+| 4 | 0, 0, 3, 9, 24, 30 | 2 of 6 |
+| 5 | 0, 0, 0, 0, 1, 3 | 4 of 6 |
+| 6 | 0, 0, 2, 29, 52, 58 | 2 of 6 |
+| 7 | 0, 2, 9, 12, 30, 160 | 1 of 6 |
+| 8 | 0, 0, 0, 2, 3, 9 | 3 of 6 |
+
+Every size produced at least one network with no crashes, and six trainings per size are too few to rank them. Results varied a lot between trainings of the same size, so training several networks and keeping a reliable one is what counts. The game uses a network with 8 hidden neurons, a size I chose before this comparison.
+
+The winner was picked on separate courses from the ones used for the final 300 games.
+
+To make this fast enough, `fast_game.py` plays thousands of games at once with NumPy. `test_fast_game.py` checks that it gives exactly the same results as the normal game rules.
 
 ## Train your own
 
@@ -78,11 +102,13 @@ It was trained with an earlier version of the script that kept going after the f
 python train.py        # train each size in HIDDEN_SIZES and save the best networks
 python experiment.py   # repeat the experiment: 240 runs, about 12 minutes on my laptop
 python analyze.py      # print the statistics from results.csv
+python train_best.py   # train the reliable network and compare sizes 3 to 8, about 5 minutes
+python test_fast_game.py   # check that the fast game rules match the normal ones
 ```
 
 `experiment.py` skips runs that are already in `results.csv`, so delete that file first to start again. To watch the birds learn, set `spectator = Spectator()` at the bottom of `train.py`.
 
-To use a network you trained in the game, change `AI_FILE` in `main.py`.
+`train_best.py` replaces the network used in the game. To use a different one, change `AI_FILE` in `main.py`.
 
 ## Project structure
 
@@ -93,7 +119,9 @@ To use a network you trained in the game, change `AI_FILE` in `main.py`.
 | `sprites.py`, `cave.py`, `screens.py` | Pixel art, the two looks and the menus |
 | `network.py` | Neural network, crossover, mutation, saving and loading |
 | `train.py`, `spectate.py` | Training loop and the window for watching it |
-| `experiment.py`, `analyze.py`, `results.csv` | Hidden layer experiment, statistics and raw results |
+| `experiment.py`, `analyze.py`, `results.csv` | Learning speed experiment, statistics and raw results |
+| `train_best.py`, `reliability.csv` | Training for reliability, and the crash counts |
+| `fast_game.py`, `test_fast_game.py` | Game rules for many birds at once, and a test against `game.py` |
 
 Most code comments are in Croatian.
 

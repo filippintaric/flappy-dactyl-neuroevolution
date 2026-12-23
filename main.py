@@ -8,7 +8,7 @@ from cave import CaveScene
 import screens
 
 theme = 'cave'  # početni izgled: 'cave' (pterodaktil u špilji) ili 'bird' (Flappy Bird)
-AI_FILE = Path(__file__).with_name("best_network.npz")  # istrenirana mreža koja igra u AI načinu
+AI_FILE = Path(__file__).with_name("ai_network.npz")  # najpouzdanija mreža iz train_best.py
 OTHER_THEME = {'cave': 'bird', 'bird': 'cave'}
 
 pygame.init()
