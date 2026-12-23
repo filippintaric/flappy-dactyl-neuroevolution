@@ -4,7 +4,6 @@ train.py mjeri koliko brzo mreža prvi put dođe do 100. Ovdje je cilj da se mre
 pa se svaka ocjenjuje prosjekom na više staza: jedna laka staza više nije dovoljna.
 """
 import os
-os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 os.environ["VECLIB_MAXIMUM_THREADS"] = "1"  # svaki proces koristi jednu jezgru, paralelno idu treninzi
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 
@@ -14,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 from fast_game import play
-from network import NeuralNetwork
+from network import INIT_SCALE, MUTATION_RATE, MUTATION_SIGMA, NeuralNetwork
 
 HIDDEN_SIZES = [3, 4, 5, 6, 7, 8]
 AI_HIDDEN_SIZE = 8  # veličina čija najbolja mreža igra u igri
@@ -31,6 +30,7 @@ TRAIN_MAX_SCORE = 100  # u treningu igra staje ovdje
 SELECT_COURSES = range(700_000_000, 700_000_060)
 TEST_COURSES = range(800_000_000, 800_000_300)
 FINAL_COURSES = range(900_000_000, 900_000_300)
+SELECT_MAX_SCORE = 300
 TEST_MAX_SCORE = 1000
 
 FOLDER = Path(__file__).parent
@@ -42,7 +42,7 @@ def evolve(hidden_size, seed):
     """Vraća težine najbolje mreže. Populacija su četiri niza, a prva dimenzija je broj mreže."""
     rng = np.random.default_rng([hidden_size, seed])
     shapes = [(4, hidden_size), (hidden_size,), (hidden_size, 1), (1,)]
-    population = [rng.normal(0, 0.5, (POP_SIZE, *shape)) for shape in shapes]
+    population = [rng.normal(0, INIT_SCALE, (POP_SIZE, *shape)) for shape in shapes]
     children = POP_SIZE - ELITE_SIZE
 
     for generation in range(GENERATIONS):
@@ -60,14 +60,14 @@ def evolve(hidden_size, seed):
             best = array[elite]
             from_first = rng.random((children, *array.shape[1:])) < 0.5
             child = np.where(from_first, best[parent1], best[parent2])
-            mutated = rng.random(child.shape) < 0.1
-            child = child + mutated * rng.normal(0, 0.2, child.shape)
+            mutated = rng.random(child.shape) < MUTATION_RATE
+            child = child + mutated * rng.normal(0, MUTATION_SIGMA, child.shape)
             new_population.append(np.concatenate([best, child]))
         population = new_population
 
     # prvih ELITE_SIZE su roditelji zadnje generacije; među njima biramo na zasebnim stazama
     finalists = [array[:ELITE_SIZE] for array in population]
-    _, frames = play(finalists, SELECT_COURSES, 300)
+    _, frames = play(finalists, SELECT_COURSES, SELECT_MAX_SCORE)
     winner = int(frames.mean(axis=1).argmax())
     return [array[winner:winner + 1] for array in finalists]
 

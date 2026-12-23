@@ -1,16 +1,20 @@
 import numpy as np
 
+#iste vrijednosti koristi i train_best.py
+INIT_SCALE = 0.5      # raspon početnih težina
+MUTATION_RATE = 0.1   # vjerojatnost da se pojedina težina promijeni
+MUTATION_SIGMA = 0.2  # koliko se otprilike promijeni
+
 class NeuralNetwork:
     def __init__(self, input_size, hidden_size, output_size):
         self.input_size = input_size
         self.hidden_size = hidden_size
         self.output_size = output_size
-        self.init_scale = 0.5  # Scale for weight initialization
         # Initialize weights and biases
-        self.weights_input_hidden = np.random.randn(self.input_size, self.hidden_size)*self.init_scale
-        self.bias_hidden = np.random.randn(self.hidden_size)*self.init_scale
-        self.weights_hidden_output = np.random.randn(self.hidden_size, self.output_size)*self.init_scale
-        self.bias_output = np.random.randn(self.output_size)*self.init_scale
+        self.weights_input_hidden = np.random.randn(self.input_size, self.hidden_size)*INIT_SCALE
+        self.bias_hidden = np.random.randn(self.hidden_size)*INIT_SCALE
+        self.weights_hidden_output = np.random.randn(self.hidden_size, self.output_size)*INIT_SCALE
+        self.bias_output = np.random.randn(self.output_size)*INIT_SCALE
 
     def sigmoid(self, x):
         return 1 / (1 + np.exp(-x))
@@ -27,15 +31,8 @@ class NeuralNetwork:
         output = self.forward(inputs)
         return output[0] > 0.5  # Return True if output is greater than 0.5, else False
 
-    def copy(self):
-        new =  NeuralNetwork(self.input_size, self.hidden_size, self.output_size)
-        new.weights_input_hidden = np.copy(self.weights_input_hidden)
-        new.bias_hidden = np.copy(self.bias_hidden)
-        new.weights_hidden_output = np.copy(self.weights_hidden_output)
-        new.bias_output = np.copy(self.bias_output)
-        return new
-
     #sprema sve težine i rezultat u jednu .npz datoteku
+    #rezultat je fitness u train.py, a broj prijeđenih prepreka u train_best.py
     def save(self, path, score):
         np.savez(path,
                  weights_input_hidden=self.weights_input_hidden,
@@ -57,19 +54,19 @@ class NeuralNetwork:
             network.bias_output = data["bias_output"]
             return network, int(data["score"])
 
-    def mutate(self, mutation_rate=0.1, sigma = 0.2):
+    def mutate(self):
         # Mutate weights and biases with Gaussian noise
-        mutation_mask_input_hidden = np.random.rand(*self.weights_input_hidden.shape) < mutation_rate
-        self.weights_input_hidden += mutation_mask_input_hidden * np.random.normal(0, sigma, self.weights_input_hidden.shape)
+        mutation_mask_input_hidden = np.random.rand(*self.weights_input_hidden.shape) < MUTATION_RATE
+        self.weights_input_hidden += mutation_mask_input_hidden * np.random.normal(0, MUTATION_SIGMA, self.weights_input_hidden.shape)
 
-        mutation_mask_bias_hidden = np.random.rand(*self.bias_hidden.shape) < mutation_rate
-        self.bias_hidden += mutation_mask_bias_hidden * np.random.normal(0, sigma, self.bias_hidden.shape)
+        mutation_mask_bias_hidden = np.random.rand(*self.bias_hidden.shape) < MUTATION_RATE
+        self.bias_hidden += mutation_mask_bias_hidden * np.random.normal(0, MUTATION_SIGMA, self.bias_hidden.shape)
 
-        mutation_mask_weights_hidden_output = np.random.rand(*self.weights_hidden_output.shape) < mutation_rate
-        self.weights_hidden_output += mutation_mask_weights_hidden_output * np.random.normal(0, sigma, self.weights_hidden_output.shape)
+        mutation_mask_weights_hidden_output = np.random.rand(*self.weights_hidden_output.shape) < MUTATION_RATE
+        self.weights_hidden_output += mutation_mask_weights_hidden_output * np.random.normal(0, MUTATION_SIGMA, self.weights_hidden_output.shape)
 
-        mutation_mask_bias_output = np.random.rand(*self.bias_output.shape) < mutation_rate
-        self.bias_output += mutation_mask_bias_output * np.random.normal(0, sigma, self.bias_output.shape)
+        mutation_mask_bias_output = np.random.rand(*self.bias_output.shape) < MUTATION_RATE
+        self.bias_output += mutation_mask_bias_output * np.random.normal(0, MUTATION_SIGMA, self.bias_output.shape)
 
     def crossover(self, other):
         child = NeuralNetwork(self.input_size, self.hidden_size, self.output_size)

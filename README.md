@@ -106,9 +106,9 @@ python train_best.py   # train the reliable network and compare sizes 3 to 8, ab
 python test_fast_game.py   # check that the fast game rules match the normal ones
 ```
 
-`experiment.py` skips runs that are already in `results.csv`, so delete that file first to start again. To watch the birds learn, set `spectator = Spectator()` at the bottom of `train.py`.
+`experiment.py` skips runs that are already in `results.csv`, so delete that file first to start again. To watch the birds learn, set `WATCH = True` at the top of `train.py`.
 
-`train_best.py` replaces the network used in the game. To use a different one, change `AI_FILE` in `main.py`.
+`train.py` saves its networks as `best_network_h3.npz` and so on. The game doesn't use them. `train_best.py` replaces `ai_network.npz`, the network used in the game. To play with a different one, change `AI_FILE` in `main.py`.
 
 ## Project structure
 
@@ -121,6 +121,7 @@ python test_fast_game.py   # check that the fast game rules match the normal one
 | `train.py`, `spectate.py` | Training loop and the window for watching it |
 | `experiment.py`, `analyze.py`, `results.csv` | Learning speed experiment, statistics and raw results |
 | `train_best.py`, `reliability.csv` | Training for reliability, and the crash counts |
+| `ai_network.npz`, `best_network.npz` | The network used in the game, and my first one for comparison |
 | `fast_game.py`, `test_fast_game.py` | Game rules for many birds at once, and a test against `game.py` |
 
 Most code comments are in Croatian.

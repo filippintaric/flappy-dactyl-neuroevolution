@@ -2,12 +2,12 @@ import random
 from pathlib import Path
 from game import Game
 from network import NeuralNetwork
-from spectate import Spectator
 
 POP_SIZE = 100
 ELITE_SIZE = 10
 GENERATIONS = 200
-WATCH_EVERY = 10
+WATCH = False             # True otvara prozor u kojem se vidi kako ptice uče
+WATCH_EVERY = 10          # gleda se svaka deseta generacija
 TARGET_SCORE = 100        # broj cijevi nakon kojeg je trening gotov
 HIDDEN_SIZES = [3, 4, 5, 6]  # veličine skrivenog sloja koje se uspoređuju
 
@@ -30,6 +30,7 @@ def evaluate_population(networks, seed, spectator=None):
     return fitness, max(game.score for game in games)
 
 #cijeli trening za jednu veličinu skrivenog sloja
+#vraća generaciju koja je došla do TARGET_SCORE, ili None ako nijedna nije
 #first_course bira staze (svaki broj daje druge cijevi), save=False ne dira spremljene mreže
 def evolve(hidden_size, spectator=None, first_course=0, save=True):
     population = [NeuralNetwork(4, hidden_size, 1) for _ in range(POP_SIZE)]
@@ -58,7 +59,7 @@ def evolve(hidden_size, spectator=None, first_course=0, save=True):
             print(f"  Saved to {path.name}")
 
         if best_score >= TARGET_SCORE:
-            return best_network, generation
+            return generation
 
         new_population = elite_networks.copy()
 
@@ -70,14 +71,18 @@ def evolve(hidden_size, spectator=None, first_course=0, save=True):
 
         population = new_population
 
-    return best_network, None
+    return None
 
 #ovo se izvodi samo kad se pokrene train.py, a ne kad netko napiše "from train import evolve"
 if __name__ == "__main__":
-    spectator = None #None, ako se zeli evaluirati bez gledanja, Spectator() ako se zeli gledati kako ptice igraju
+    spectator = None
+    if WATCH:
+        from spectate import Spectator  # tek ovdje, jer sam trening ne treba pygame
+        spectator = Spectator()
+
     results = {}
     for hidden_size in HIDDEN_SIZES:
-        _, results[hidden_size] = evolve(hidden_size, spectator)
+        results[hidden_size] = evolve(hidden_size, spectator)
 
     print("\nHidden size | generations to reach the target")
     for hidden_size, generation in results.items():

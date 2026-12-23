@@ -3,9 +3,6 @@
 Svaki trening je jedan redak u results.csv. Ako se prekine, ponovno pokretanje nastavlja gdje je stalo.
 Rezultate zatim uspoređuje analyze.py.
 """
-import os
-os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"  # inače svaki proces ispiše pozdrav
-
 import contextlib
 import csv
 import io
@@ -29,7 +26,7 @@ def run_once(job):
     np.random.seed(seed)
     with contextlib.redirect_stdout(io.StringIO()):  # bez ispisa svake generacije
         # razmak od 1000 je veći od GENERATIONS, pa dva treninga nikad nemaju istu stazu
-        _, generation = evolve(hidden_size, first_course=seed * 1000, save=False)
+        generation = evolve(hidden_size, first_course=seed * 1000, save=False)
     return hidden_size, run, generation
 
 

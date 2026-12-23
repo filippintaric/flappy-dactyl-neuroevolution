@@ -1,4 +1,4 @@
-from entities import *
+from entities import Bird, Pipe
 from settings import *
 import math
 import random
@@ -24,9 +24,9 @@ class Game:
         self.reset()
 
     def reset(self):
-        self.bird = Bird(200, 300)
+        self.bird = Bird(BIRD_X, START_Y)
         self.pipes = []
-        h = 300
+        h = START_Y
         for i in range(PIPE_COUNT):
             h = next_height(h, self.rng)
             self.pipes.append(Pipe(FIRST_PIPE_X + i * PIPE_DISTANCE, h))
@@ -42,16 +42,15 @@ class Game:
             self.bird.jump()
         self.bird.update()
 
-        #ako cijev izađe iz ekrana, ukloni je i dodaj novu na kraj
-        for pipe in self.pipes[:]:
+        for pipe in self.pipes:
             pipe.update()
 
+        #ako cijev izađe iz ekrana, ukloni je i dodaj novu na kraj
         for pipe in self.pipes[:]:
             if pipe.x + PIPE_WIDTH < 0:
                 self.pipes.remove(pipe)
                 new_height = next_height(self.pipes[-1].height, self.rng)
                 self.pipes.append(Pipe(self.pipes[-1].x + PIPE_DISTANCE, new_height))
-
 
         for pipe in self.pipes:
             #detekcija sudara ptice i cijevi
@@ -88,6 +87,3 @@ class Game:
                 self.bird.velocity/max(MAX_FALL_SPEED, abs(JUMP_VELOCITY)), 
                 (pipe.x-self.bird.x)/SCREEN_WIDTH, 
                 (pipe.height - self.bird.y) / SCREEN_HEIGHT]
-
-        
-    

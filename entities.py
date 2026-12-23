@@ -1,4 +1,3 @@
-import random   
 from settings import *
 
 class Bird:
@@ -17,9 +16,9 @@ class Bird:
 
 
 class Pipe:
-    def __init__(self, x, height=None):
+    def __init__(self, x, height):
         self.x = x
-        self.height = height if height is not None else random.randint(MIN_HEIGHT, MAX_HEIGHT)
+        self.height = height  # sredina otvora
         self.top = self.height - PIPE_GAP // 2
         self.bottom = self.height + PIPE_GAP // 2
         self.passed = False

@@ -10,14 +10,11 @@ import numpy as np
 from game import next_height
 from settings import *
 
-BIRD_X = 200  # kao u Game.reset
-START_Y = 300
-
 
 def course(seed, length):
     """Visine otvora, iste kakve bi napravio Game(seed)."""
     rng = random.Random(seed)
-    heights, height = [], 300
+    heights, height = [], START_Y
     for _ in range(length):
         height = next_height(height, rng)
         heights.append(height)

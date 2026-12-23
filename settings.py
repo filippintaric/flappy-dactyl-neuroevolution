@@ -2,6 +2,8 @@ GRAVITY = 0.5
 JUMP_VELOCITY = -8
 MAX_FALL_SPEED = 12   # ograničenje da ptica ne pada beskonačno brzo
 BIRD_RADIUS = 20  # polumjer ptice
+BIRD_X = 200      # ptica se vodoravno ne pomiče, cijevi idu prema njoj
+START_Y = 300     # početna visina ptice, a i polazna visina za prvu cijev
 
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600

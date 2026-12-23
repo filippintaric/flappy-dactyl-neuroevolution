@@ -31,26 +31,29 @@ while running:
 
     #provjera događaja
     jump = False
+    start = False
     for event in pygame.event.get():
+        #button 1 je lijeva tipka; bez toga bi i kotačić miša klikao gumbe
+        clicked = event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
         if event.type == pygame.QUIT:
             running = False
         elif event.type==pygame.KEYDOWN and event.key == pygame.K_SPACE and state == "playing":
             jump = True
-        #button 1 je lijeva tipka; bez toga bi i kotačić miša mijenjao izgled
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and screens.THEME_BUTTON.collidepoint(event.pos):
+        elif clicked and screens.THEME_BUTTON.collidepoint(event.pos):
             theme = OTHER_THEME[theme]
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and screens.AI_BUTTON.collidepoint(event.pos):
+        elif clicked and screens.AI_BUTTON.collidepoint(event.pos):
             ai_on = not ai_on
-        elif (event.type == pygame.MOUSEBUTTONDOWN and state != "playing" ):
-            if screens.BUTTON.collidepoint(event.pos):
-                game.reset()
-                ai_helped = False
-                state = "playing"
-        elif event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN and state != "playing":
-            game.reset()
-            ai_helped = False
-            state = "playing"
-        
+        elif clicked and screens.BUTTON.collidepoint(event.pos):
+            start = True
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+            start = True
+
+    #nova runda, bilo klikom na gumb ili tipkom Enter
+    if start and state != "playing":
+        game.reset()
+        ai_helped = False
+        state = "playing"
+
     #logika igre
     if (state == 'playing'):
 
