@@ -2,11 +2,13 @@
 
 A Flappy Bird-style game in Python, and a small neural network that learned to play it through neuroevolution. The network, the training and the pixel art are written from scratch with NumPy and Pygame, without a machine learning library or image files.
 
+**[Play it in your browser](https://filippintaricc-sketch.github.io/flappy-dactyl-neuroevolution/)**. The first load downloads about 14 MB, so it can take a little while.
+
 ![The trained network playing, first in the cave look and then in the bird look](docs/ai_playing.gif)
 
 *The trained network playing. Halfway through, the theme button switches from the cave to the bird.*
 
-## Run it
+## Run it on your computer
 
 Tested with Python 3.9 on macOS. In the project folder:
 
@@ -19,7 +21,7 @@ python main.py
 
 | Control | What it does |
 |---|---|
-| Space | Flap |
+| Space, click or tap | Flap |
 | Enter, or the Start/Restart button | Start a round |
 | **AI** / **YOU** button | Let the network play, or take over, even mid-round |
 | **BIRD** / **CAVE** button | Switch the look |
@@ -110,12 +112,25 @@ python test_fast_game.py   # check that the fast game rules match the normal one
 
 `train.py` saves its networks as `best_network_h3.npz` and so on. The game doesn't use them. `train_best.py` replaces `ai_network.npz`, the network used in the game. To play with a different one, change `AI_FILE` in `main.py`.
 
+## Browser version
+
+The same `main.py` runs on a web page with [pygbag](https://github.com/pygame-web/pygbag), which runs Python in the browser. To build it yourself:
+
+```bash
+pip install pygbag==0.9.3
+python build_web.py
+python -m http.server --directory build/web
+```
+
+Then open `http://127.0.0.1:8000`. It has to be this address: pygbag treats `localhost` as its own test server and won't load NumPy. GitHub publishes a new version after every push to `main`.
+
 ## Project structure
 
 | File | Contents |
 |---|---|
 | `main.py` | Game window, input and AI mode |
 | `game.py`, `entities.py`, `settings.py` | Game rules, with no drawing code, so training can run without a window |
+| `build_web.py`, `.github/workflows/web.yml` | Building the browser version and publishing it |
 | `sprites.py`, `cave.py`, `screens.py` | Pixel art, the two looks and the menus |
 | `network.py` | Neural network, crossover, mutation, saving and loading |
 | `train.py`, `spectate.py` | Training loop and the window for watching it |

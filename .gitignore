@@ -1,6 +1,7 @@
 # Python
 __pycache__/
 .venv/
+build/
 
 # macOS and editors
 .DS_Store

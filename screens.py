@@ -166,7 +166,7 @@ def draw_start(screen, style, ai_on):
     draw_text(screen, style['title'], style['title_size'], (CENTER_X, 140))
     draw_text(screen, "GET READY", 5, (CENTER_X, 300), YELLOW)
     draw_button(screen, "START", style)
-    hint = "AI PLAYS FOR YOU" if ai_on else "PRESS SPACE TO FLAP"
+    hint = "AI PLAYS FOR YOU" if ai_on else "SPACE OR TAP TO FLAP"
     draw_label(screen, hint, 3, (CENTER_X, 480), style['hint'])
 
 
